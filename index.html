@@ -1283,6 +1283,13 @@ button.whole114{width:100%;text-align:left;touch-action:manipulation;cursor:poin
 .sheet .demoStage .info.exerciseDemo>summary{cursor:zoom-in;touch-action:manipulation}
 .sheet .demoStage .info.exerciseDemo[open]>summary{cursor:zoom-out}
 .sheet .demoStage .info.exerciseDemo>summary>svg{height:var(--stageHeight)}
+.sheet .demoStage .exerciseDemo>summary>.zoomHint{
+ display:grid;place-items:center;width:32px;height:32px;padding:0;right:2px;bottom:3px;
+ border-radius:10px;pointer-events:none;color:var(--night-secondary,#586e66);
+ background:var(--night-mutedSurface,rgba(239,244,242,.92))
+}
+.zoomHint svg+svg,.exerciseDemo[open]>summary>.zoomHint svg:first-child{display:none}
+.exerciseDemo[open]>summary>.zoomHint svg+svg{display:block}
 .exerciseDemo .motionNotes strong{color:var(--night-mintText,#008467)}
 .exerciseDemo .motionNotes strong:before,.exerciseDemo .helperMuscles:not(.participating):before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#008467}
 .exerciseDemo .helperMuscles:not(.participating):before{background:#F6CF98}
@@ -1363,6 +1370,7 @@ const icons={
  export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
  import:'<path d="M12 15V3M7 8l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
  trash:'<path d="M3 6h18M6 6l1 14h10l1-14M10 10v6m4-6v6M9 6V3h6v3"/>',
+ shrink:'<path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/>',
  expand:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5"/>'
 };
 function icon(name,size=20){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>'}
@@ -4843,7 +4851,7 @@ function motionPanel(e){
   8:'坐稳，向上推举，再缓慢落回肩旁。',9:'双肘微屈，向两侧抬至肩高，慢慢放下。',10:'屈髋俯身，双臂向两侧展开，控制下落。',11:'保持身体稳定，向前抬至肩高，缓慢放下。',49:'收紧腹部，向上推举，避免腰部过度后仰。',50:'背部贴稳靠垫，向上推起，缓慢回落。',51:'身体保持稳定，手肘微屈，向侧面抬至肩高。',74:'把绳索拉向面部，双手向两侧分开，缓慢还原。',80:'掌心相对，背部贴稳，向上推起再缓慢回落。'};
  const {label,other,role,diagram}=focusInfo(e);
  const tip=tips[e.id]||e.tip;
- return '<div class="demoStage"><details class="info exerciseDemo" data-motion="'+e.id+'"><summary aria-label="'+e.name+(animated?'，放大并播放动作':'，放大示意图')+'">'+(stillFrame(e.id))+'</summary>'+
+ return '<div class="demoStage"><details class="info exerciseDemo" data-motion="'+e.id+'"><summary aria-label="'+e.name+(animated?'，放大并播放动作':'，放大示意图')+'">'+(stillFrame(e.id))+'<span class="zoomHint" aria-hidden="true">'+icon('expand',18)+icon('shrink',18)+'</span></summary>'+
   '<details class="motionNotes"><summary><strong>'+label+'</strong><em class="peekLabel">查看详情</em><em class="foldLabel">收起详情</em></summary>'+
   '<div class="moreInfo"><b lang="en">'+e.en+'</b>'+diagram+(other?'<div class="helperMuscles'+(e.cardio?' participating':'')+'">'+role+'　'+other+'</div>':'')+(tip?'<p>'+tip+'</p>':'')+lesson+'</div></details></details></div>';
 }
@@ -10206,8 +10214,8 @@ $('#brand').innerHTML=icon('logo',26);$('#caret').innerHTML=icon('down',14);
 if(!sampleMode)hydrate89();
 if(privatePreview){
  $('#sampleExit').textContent='本机保存';
- $('#sampleExit').title='体验版 74 · 记录仅保存在此浏览器';
- state89='体验版 74 · 记录仅保存在此浏览器';
+ $('#sampleExit').title='体验版 76 · 记录仅保存在此浏览器';
+ state89='体验版 76 · 记录仅保存在此浏览器';
 }
 load();applyAppearance88();trackRound();manualPrefs.priorV1='off';readNicks();syncHabits();setMetric();
 function linkedView29(){
