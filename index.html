@@ -2047,6 +2047,7 @@ html :is(#screen,.copy56-screen) .stage:not(.asCards) .cloud .orb[data-color]:ac
 /* 座椅几档 */
 .sheet .demoStage .exerciseDemo>summary>.hint145{display:block;left:50%;right:auto;width:max-content;max-width:calc(100% - 84px);height:auto;color:var(--blueText);background:var(--night-surface,#fff);border:1px solid var(--blueWash);border-radius:18px;padding:6px 12px;text-align:center;box-shadow:0 3px 12px #17264c1f}
 .sheet .demoStage .exerciseDemo[open]>summary>.hint145{display:none}
+.sheet .demoStage .exerciseDemo>summary>.note176{pointer-events:auto;cursor:pointer;max-width:calc(100% - 60px)}
 .sheet .demoStage .exerciseDemo>summary>.seat150{bottom:10px;font-size:15px;font-weight:660;padding:7px 16px;border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.dark .sheet .demoStage .exerciseDemo>summary>.hint145{background:#20293c}
 /* 自己新建的动作 */
@@ -18616,6 +18617,33 @@ recordGuide145=function(){
  const t=document.createElement('span');t.className='swap168';t.setAttribute('role','status');t.setAttribute('data-zh147','');t.textContent=say148('器械被占了？点这里换','Machine taken? Swap here');head.append(t);
  const h=head.getBoundingClientRect(),q=b.getBoundingClientRect();t.style.right=Math.round(h.right-q.right)+'px';t.style.top=Math.round(q.bottom-h.top+9)+'px';t.style.setProperty('--tip',Math.round(q.width/2-6)+'px');
 };
+
+/* ===== 告诉他可以记备注：打开有档位的器械时，小人下面弹一句，点它就直接写。写过备注的不弹，最多弹两次 ===== */
+const guide176=recordGuide145;
+recordGuide145=function(){
+ const art=dialog.querySelector('.exerciseDemo>summary'),e=current(),n=tour145.note176||0;
+ const fits=!!art&&!sampleMode&&!past39&&!trial&&n<2&&(!e.cardio&&equipmentOf(e)==='machine'||[34,61,116].includes(baseMove(active)))&&!memList148().some(m=>read163(m.text));
+ // 新手头两次先教他换动作，不一起弹
+ if(!fits||newbie166()&&(tour145.swap168||0)<2)return guide176();
+ easy168();
+ setTimeout(()=>{
+  if(!art.isConnected||art.parentElement.open||document.hidden||dialog.querySelector('.hint145'))return;
+  mark145('note176',n+1);
+  const el=document.createElement('span');el.className='hint145 seat150 note176';el.setAttribute('role','button');el.setAttribute('data-zh147','');el.textContent=say148('器械调到几档？点这里记','Machine setting? Save it here');art.append(el);
+  if(motion88()&&el.animate)el.animate([{opacity:0,transform:'translate(-50%,-14px) scale(.7)'},{opacity:1,transform:'translate(-50%,3px) scale(1.06)',offset:.05},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.09},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.94},{opacity:0,transform:'translate(-50%,-14px) scale(.7)'}],{duration:5600,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>el.remove(),5600);
+ },420);
+};
+// 要抢在「点小人放大」前面，所以挂在 document 上
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest?.('.note176');if(!el)return;
+ ev.preventDefault();ev.stopPropagation();
+ const demo=el.closest('.exerciseDemo');el.remove();mark145('note176',2);
+ settleStep85(plan85(demo.closest('.demoStage'),2),true,true);
+ const box=demo.querySelector('.note163');if(!box)return;
+ edit163(box);const f=box.querySelector('input');f.placeholder=current().cardio?say148('比如：阻力 8 档','e.g. level 8'):say148('比如：座椅 4 档','e.g. seat 4');
+ setTimeout(()=>f.isConnected&&f.scrollIntoView({block:'center',behavior:'smooth'}),520);
+},true);
 
 /* ---------- 确认记录后的反馈动画 ---------- */
 const pulse147=new Set();
