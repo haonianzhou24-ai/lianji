@@ -8011,6 +8011,14 @@ function compareDays(a,b,scale=1){
  const base191={own191:true,id:a.id,extra:0,only:false,clock:false,scaled:a.id!==b.id,kind:a.kind,a,b,volumeRatio:null},kg191=n=>display(Math.abs(n))+' '+unit;
  // 拉伸：练了就好，不说进步也不说下降
  if(exercises[a.id]?.group===9)return {...base191,quiet:true,delta:0,positive:false,label:'已记录',reason:setText(a.best)};
+ if(!a.sample&&!b.sample&&help181(a.id)&&help181(b.id)&&[a,b].every(x=>x.kind==='reps'||x.kind==='resistance')){
+  const d=a.best.kg-b.best.kg*scale,n=a.best.qty-b.best.qty;
+  if(Math.abs(d)>=1e-8){
+   const base={...base191,own191:a.id===b.id},why=(d>0?'辅助多了 ':'辅助少了 ')+kg191(d),f=(30+Math.min(15,a.best.qty))/(30+Math.min(15,b.best.qty))-1;
+   if(d<0)return n>=0?{...base,delta:Math.max(0,f),positive:true,label:'有进步',reason:why}:{...base,delta:0,positive:false,label:'负重更高',reason:why};
+   return n>0?{...base,delta:0,positive:false,label:'次数更多',reason:why}:{...base,delta:Math.min(f,-.01),positive:false,label:'下降',reason:why};
+  }
+ }
  if(a.id===b.id&&!a.sample&&!b.sample){
   const dw=free188(exercises[a.id])||Math.abs(a.best.kg-b.best.kg)<1e-8?0:a.best.kg-b.best.kg,dr=a.best.qty-b.best.qty;
   // 徒手 → 加了重量
@@ -8018,9 +8026,11 @@ function compareDays(a,b,scale=1){
   if(a.kind==='reps'&&b.kind==='resistance'&&!help181(a.id))return dr>0&&exercises[a.id].bw?{...base191,delta:0,positive:false,label:'次数更多',reason:'多做了 '+dr+' '+countHint(exercises[a.id])}:{...base191,delta:Math.min(a.best.qty/b.best.qty-1,-.01),positive:false,label:'下降',reason:'减重 '+kg191(b.best.kg)};
   // 又有重量又有时间：重量变了就先看重量，时间不拿去换算
   if(a.kind==='timer'&&b.kind==='timer'&&dw){
-   const t=a.best.qty/b.best.qty-1,dl=(a.long||a.best).qty-(b.long||b.best).qty,more195=a.best.kg>0&&dr>0?dr:dl;
+   const t=a.best.qty/b.best.qty-1,top201=a.long||a.best,dl=top201.qty-(b.long||b.best).qty;
    if(dw>0)return dr>=0||!(b.best.kg>0)&&dl>=0?{...base191,delta:Math.max(0,t),positive:true,label:'有进步',reason:'加重 '+kg191(dw)}:{...base191,delta:0,positive:false,label:'负重更高',reason:'加重 '+kg191(dw)};
-   return more195>0?{...base191,delta:0,positive:false,label:'时间更长',reason:'多坚持了 '+more195+' 秒'}:{...base191,delta:Math.min(t,-.01),positive:false,label:'下降',reason:'减重 '+kg191(dw)};
+   if(a.best.kg>0&&dr>0)return {...base191,delta:0,positive:false,label:'时间更长',reason:'多坚持了 '+dr+' 秒'};
+   if(dl>0)return {...base191,a:top201===a.best?a:{...a,best:top201},delta:0,positive:false,label:'时间更长',reason:'多坚持了 '+(top201.qty-b.best.qty)+' 秒'};
+   return {...base191,delta:Math.min(t,-.01),positive:false,label:'下降',reason:'减重 '+kg191(dw)};
   }
  }
  const e=previewRows146.get(a.best)?.e??exercises[a.id],scaled=a.id!==b.id,mix186=!scaled&&!a.sample&&!b.sample&&a.kind!==b.kind&&help181(a.id)&&[a,b].every(x=>['reps','resistance'].includes(x.kind)),kind=a.sample||b.sample?'sample':mix186?'resistance':a.kind;
@@ -8028,7 +8038,7 @@ function compareDays(a,b,scale=1){
  if(kind!=='sample'&&!mix186&&a.kind!==b.kind)return null;
  const now=kind==='sample'?a.peak:a.v,before=(kind==='sample'?b.peak:b.v)*scale;
  if(!mix186&&!(before>0&&now>0))return null;
- const less181=kind==='resistance'&&!scaled&&help181(a.id),self186=less181?Math.max(bodyKgNow149()||70,a.best.kg+20,b.best.kg+20):0,ratio=(less181?(self186-a.best.kg)/(self186-b.best.kg):now/before)*(kind==='resistance'?(30+Math.min(15,a.best.qty))/(30+Math.min(15,b.best.qty)):1),delta=Math.abs(ratio-1)<1e-8?0:ratio-1;
+ const less181=kind==='resistance'&&!scaled&&help181(a.id),ratio=(less181?1:now/before)*(kind==='resistance'?(30+Math.min(15,a.best.qty))/(30+Math.min(15,b.best.qty)):1),delta=Math.abs(ratio-1)<1e-8?0:ratio-1;
  const ds=a.sets-b.sets,dq=a.sum-b.sum,dr=kind==='sample'?0:a.best.qty-b.best.qty;
  const weightDiff=(kind==='sample'?a.peak:a.best.kg)-(kind==='sample'?b.peak:b.best.kg)*scale;
  const dw=free188(exercises[a.id])||Math.abs(weightDiff)<1e-8?0:weightDiff;
@@ -10050,18 +10060,24 @@ document.addEventListener('click',ev=>{
 },true);
 let tap200=null;
 const SEL200='button,summary,[role=switch],[role=button],a[href],.orb,[data-act],label,select,input,textarea,[contenteditable],.tile150,.note176,.pick31,[data-clock],#plot,.plot31,.timeline30,.days28';
+const more201=e=>['clock','day','region','fold147','j','d','g','z','ex','rate'].map(k=>e.dataset[k]??'').join('~');
 function id200(ev){
  let t=ev.target,c=t.closest?.(SEL200);
  if(c?.tagName==='LABEL'&&c.control)c=c.control;
- if(c)return (c.dataset.act||c.tagName+':'+(c.type||''))+'|'+(c.dataset.target??c.dataset.i??c.dataset.key??c.dataset.v??c.dataset.k??'')+'|'+(c.tagName==='BUTTON'?c.value:'')+'|'+(c.form?.id||'')+'|'+(c.id||'');
- if(t.tagName==='DIALOG'){const r=t.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return 'backdrop'}
- return '';
+ if(c)return [(c.dataset.act||c.tagName+':'+(c.type||''))+'|'+(c.dataset.target??c.dataset.i??c.dataset.key??c.dataset.v??c.dataset.k??'')+'|'+(c.tagName==='BUTTON'?c.value:'')+'|'+(c.form?.id||'')+'|'+(c.id||'')+'|'+more201(c)+'|'+(c.tagName==='SUMMARY'&&c.parentElement?more201(c.parentElement):'')+'|'+(c.getAttribute('href')||''),c];
+ if(t.tagName==='DIALOG'){const r=t.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return ['backdrop',null]}
+ return ['',null];
+}
+function same201(p,id,c){
+ if(id!==p.id)return false;
+ if(!c||!p.c||c===p.c||!p.c.isConnected)return true;
+ return !(p.c.getClientRects().length&&p.c.closest('dialog')===c.closest('dialog'));
 }
 document.addEventListener('click',ev=>{
  if(!ev.isTrusted||!(ev.clientX||ev.clientY))return;
- const now=Date.now(),id=id200(ev),p=tap200;
- if(id&&p?.id&&id!==p.id&&now-p.t<GAP198&&Math.hypot(ev.clientX-p.x,ev.clientY-p.y)<30){ev.preventDefault();ev.stopImmediatePropagation();return}
- tap200={t:now,x:ev.clientX,y:ev.clientY,id};
+ const now=Date.now(),[id,c]=id200(ev),p=tap200;
+ if(id&&p?.id&&!same201(p,id,c)&&now-p.t<GAP198&&Math.hypot(ev.clientX-p.x,ev.clientY-p.y)<30){ev.preventDefault();ev.stopImmediatePropagation();return}
+ tap200={t:now,x:ev.clientX,y:ev.clientY,id,c};
 },true);
 const wait182=()=>!trial&&!past39&&!more182&&todaysSets().length>0;
 function cardFlow182(){
@@ -10820,7 +10836,7 @@ function submit(form,intent='one'){
  if(editing){
   const time=$('#when');at=isPrior(old)||time.value===localDateTime(old.at)?old.at:new Date(time.value).getTime();
   if(!Number.isFinite(at)||at<=0||at>now)return fail('请选择有效的训练时间，不能晚于现在。',time);
- }else if(now-ended186<600||now-lastSaved<(e.cardio&&(past39||trial)?1000:420)||e.cardio&&wait182())return;
+ }else if(now-ended186<GAP198||now-lastSaved<(e.cardio&&(past39||trial)?1000:420)||e.cardio&&wait182())return;
  if(!trial&&mode==='locked')return fail('请先导出本地数据备份。');
  const rawWeight=round(w);
  if(!e.cardio&&!unchanged&&Math.abs(w-rawWeight)>1e-9)return fail('重量最多保留三位小数。',weight);
