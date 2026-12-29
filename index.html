@@ -2195,9 +2195,12 @@ dialog[data-easy168] .setActions.growing .primarySet:not(:disabled){background:v
 .dark .swap168::before{border-bottom-color:#2f7cf0}
 .gift169{margin:16px 0 12px;padding:13px 16px;border-radius:16px;background:var(--blueWash)}.gift169 b{display:block;color:var(--blueText);font-size:16px;font-weight:680}.gift169 small{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--night-text,#3b4350)}
 
-/* 助手页：图标、当前动作、四张卡片连成一组，一起居中，卡片不再沉到最底下 */
-.aiPane .aiWelcome{margin:auto 0 0;padding-bottom:26px}
-.aiPane .aiPresets{margin-bottom:auto}
+/* 助手页：图标、当前动作、四张卡片连成一组，卡片不再沉到最底下。
+   205：正中间在手机上看着偏下，改成上面留一份空、下面留两份（空白不够时两份都缩到没有，和以前一样） */
+.aiPane .aiWelcome{margin:0;padding-bottom:26px}
+.aiPane .aiPresets{margin-bottom:0}
+.aiPane :is(#aiThread,.copy56-aiThread):has(>.aiWelcome)::before{content:"";flex:1 1 0;min-height:0}
+.aiPane :is(#aiThread,.copy56-aiThread):has(>.aiWelcome)::after{content:"";flex:2 1 0;min-height:0}
 /* 卡片布局底下的那一行，和气泡布局一个样子，也一样好点 */
 .guide145:not(.line151) .line151btn{display:inline-flex;align-items:center;gap:2px;height:34px;margin:-8px 0;padding:0 12px;border:0;background:none;color:var(--blueText);font-size:14px;font-weight:600;white-space:nowrap}
 /* 选动作时的器械筛选，和管理页一样排得下 */
@@ -2242,6 +2245,15 @@ html.dark :is(#screen,.copy56-screen) .stage:not(.asCards) .cloud .orb.tint179[d
 dialog .setActions.first185 .softSet:not(:disabled){background-color:var(--brand129,#2f7cf0)!important;color:#fff!important;--lip124:#1d56b5;--shine124:.25}
 dialog .setActions.first185 .primarySet:not(:disabled){background-color:var(--blueWash)!important;color:var(--blueText)!important;--lip124:rgba(42,76,141,.18);--shine124:.55}
 .dark dialog .setActions.first185 .primarySet:not(:disabled){--lip124:#080f2366;--shine124:.15}
+
+/* 205：警告条（存不进去、手机空间不够）在页面里占一块高度。以前没扣掉，AI 页的输入框会被底栏挡住，首页也要多滚一截。
+   现在把它的高度（脚本量出来放在 --warn205）从每页的可用高度里扣掉 */
+:root{--warn205:0px}
+@supports(height:100svh){:root{--room:calc(100svh - var(--head) - var(--foot) - var(--demo) - var(--safe) - env(safe-area-inset-top,0px) - var(--warn205,0px))}}
+html.ios148{--room:calc(var(--screen148,100vh) - var(--head) - var(--foot) - var(--demo) - var(--safe) - env(safe-area-inset-top,0px) - var(--warn205,0px))}
+.aiPane{height:calc(100dvh - var(--head) - var(--foot) - var(--safe) - env(safe-area-inset-top,0px) - var(--warn205,0px))}
+html.ios148 .aiPane{height:var(--room)}
+html.typing150 .aiPane{height:calc(var(--screen148) - var(--kb150,0px) - var(--head) - env(safe-area-inset-top,0px) - var(--warn205,0px));min-height:0}
 </style><script>
 (()=>{
 'use strict';
@@ -4510,6 +4522,20 @@ let entries=[],unit='kg',active=0,tab=0,metric='kg',range=90,lastDay=day(Date.no
 let logFocus=0,histFilter=-1,histLimit=40,pickGroup=0,editKey=null,lastSaved=0;
 let toastTimer=0,undo=null,staged=null;
 const alertUser=msg=>{const el=$('#warning');el.textContent=msg;el.hidden=false};
+(()=>{
+ const el=$('#warning');if(!el)return;
+ let was='0px';
+ const fit=()=>{
+  const r=el.hidden?null:el.getClientRects()[0],c=r&&getComputedStyle(el),v=(r?Math.ceil(r.height+(parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0)):0)+'px';
+  if(v===was)return;
+  was=v;document.documentElement.style.setProperty('--warn205',v);
+  // 首页的气泡是按「到底栏还剩多高」排的，高度变了让它重排一次
+  try{fitCloud112()}catch{}
+ };
+ if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
+ new MutationObserver(fit).observe(el,{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});
+ addEventListener('resize',fit);
+})();
 function warnStorage(){alertUser('现在存不进去。关掉之前，请先导出备份。')}
 let revision89=cloud89.rev,pending89=false,sending89=false,blocked89=false,seq89=0,state89=revision89?'已同步 · ChatGPT 可查询':'记录后自动同步 · ChatGPT 可查询';
 const outbox89=space88+'outbox';
