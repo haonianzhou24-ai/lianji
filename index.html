@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" translate="no">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="google" content="notranslate">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
@@ -2254,6 +2254,15 @@ html.ios148{--room:calc(var(--screen148,100vh) - var(--head) - var(--foot) - var
 .aiPane{height:calc(100dvh - var(--head) - var(--foot) - var(--safe) - env(safe-area-inset-top,0px) - var(--warn205,0px))}
 html.ios148 .aiPane{height:var(--room)}
 html.typing150 .aiPane{height:calc(var(--screen148) - var(--kb150,0px) - var(--head) - env(safe-area-inset-top,0px) - var(--warn205,0px));min-height:0}
+
+/* 206：安卓浏览器里键盘开着时（脚本给 html 加 kb206），收起底部三个标签，只留打字框贴着键盘，和 iPhone App 里一样。
+   --vv206 是脚本量出来的可见高度；没量到就用 100dvh */
+html.kb206 :is(#tabs,.copy56-tabs){display:none}
+html.kb206 body{padding-bottom:0;min-height:0}
+/* 再减 1px：页面最底下有一个 1px 高、给读屏用的隐藏状态行，不减的话整页会多出 1px 能上下滑 */
+html.kb206 .aiPane{height:calc(var(--vv206,100dvh) - var(--head) - env(safe-area-inset-top,0px) - var(--warn205,0px) - 1px);min-height:0}
+html.kb206 .aiPane #aiAsk{padding-bottom:10px}
+html.kb206 .aiNote:has(#voiceNote:empty){display:none}
 </style><script>
 (()=>{
 'use strict';
@@ -7616,7 +7625,7 @@ function switchExample145(g=null,z=-1,date=null){
   u.hash='trends-part-'+g;u.searchParams.set('sub',z);
   if(date)u.searchParams.set('date',date);
  }
- location.replace(u.href);
+ reopen206(u.href);
 }
 function sessions145(){
  const result={n:0,parts:[],first:null};let last=-Infinity,inRound;
@@ -14477,7 +14486,7 @@ function setLang147(v){
  try{localStorage.setItem('lang147',v)}catch{}
  if(ART148){location.reload();return}
  const u=new URL(location.href);u.searchParams.delete('lang');
- location.replace(u.href.split('#')[0]);
+ reopen206(u.href.split('#')[0]);
 }
 
 /* ---------- 左上角头像菜单 ---------- */
@@ -18884,6 +18893,82 @@ const fit166=fitCloud112;
 fitCloud112=function(...a){const r=fit166(...a);if(!dialog.open)say166();return r};
 const render166=render;
 render=function(...a){const r=render166(...a);say166();return r};
+/* ---------- 206：网页版里手机的「返回」键 / 浏览器的后退 ---------- */
+// 左上角有「返回」的页面（部位页、历史记录、没接浏览器历史的趋势详情）和演示页，按返回先回上一层，不直接退出网页。
+// 做法：进到这种页面时在浏览器历史里垫一格；按返回会落到这一格下面，这时照「右滑退出」的规矩回上一层。
+// 趋势详情原来就接了浏览器历史（113/114），不碰它那几格。iPhone App 里没有浏览器返回键，不启用。
+let have206=!window.LianjiLocal&&!!window.history?.state?.up206,leaving206=0,after206=null;
+// 页面要整页重开（进出体验、换语言）时，如果最上面正垫着那一格，先收掉再重开；不然按「返回」会退回到重开之前的那一页
+function reopen206(url){
+ if(window.LianjiLocal||!window.history?.pushState){location.replace(url);return}
+ if(leaving206){after206=url;return}
+ if(have206&&window.history.state?.up206&&!pending114&&!writes114.length){
+  after206=url;leaving206=setTimeout(done206,800);
+  try{window.history.back();return}catch{clearTimeout(leaving206);leaving206=0;after206=null}
+ }
+ location.replace(url);
+}
+function done206(){leaving206=0;const u=after206;after206=null;if(u)location.replace(u)}
+const deep206=()=>!!story||tab===0&&group>=0||tab===2||tab===1&&!overview&&!return48?.token;
+function up206(){
+ if(stationPanel.open||dialog.open){
+  const p=whole150();
+  if(p){if(p===dialog&&picker?.replacing)cancelAlternate();else{if(p===dialog)releasePull();p.close()}}
+  else if(dialog.open){const b=swipeUp148();if(b)b.click();else dialog.close()}
+  return;
+ }
+ if(story)exitStory();else back();
+}
+function sync206(){
+ if(window.LianjiLocal||!window.history?.pushState)return;
+ try{
+  const need=deep206();
+  if(need&&!have206){window.history.pushState({up206:1},'');have206=true}
+  // 用页面上的「返回」离开了：把垫的那一格收掉。只在最上面正好是这一格、趋势那套历史也没在动的时候收
+  else if(!need&&have206&&!leaving206&&!pending114&&!writes114.length&&window.history.state?.up206){
+   leaving206=setTimeout(done206,1500);window.history.back();
+  }
+ }catch{}
+}
+window.addEventListener('popstate',ev=>{
+ if(window.LianjiLocal)return;
+ if(leaving206){
+  // 自己收那一格的回程到了。收的这一小会儿里要是又进了要垫格的页面，这里马上补垫，不然那一页按返回又会直接退出网页
+  clearTimeout(leaving206);have206=!!ev.state?.up206;
+  const going=!!after206;done206();
+  if(!going)sync206();
+  return;
+ }
+ // 落回垫的那一格上（趋势页那几格收掉了，或按了「前进」）。这时要是已经不在要垫格的页面，就把它也收掉，免得在首页要按两次返回才退出
+ if(ev.state?.up206){have206=true;sync206();return}
+ if(!have206)return;
+ have206=false;
+ if(deep206()||stationPanel.open||dialog.open){up206();sync206()}
+});
+const render206=render;
+render=function(...a){const r=render206(...a);sync206();return r};
+// ③-2 安卓浏览器里键盘开着时，底部三个标签会露出半截，夹在打字框和键盘中间：键盘开着就收起来，只留打字框
+if(!window.LianjiLocal&&/Android/i.test(navigator.userAgent)&&window.visualViewport){
+ // ③-1 让安卓浏览器在键盘弹起时把页面跟着变矮。只在安卓网页里加这个词：iPhone 不认它，写在页面里会在后台记一条警告
+ try{const m=document.querySelector('meta[name=viewport]');if(m&&!/interactive-widget/.test(m.content))m.content+=',interactive-widget=resizes-content'}catch{}
+ let tall206=0,wide206=0;
+ const field206=()=>{const e=document.activeElement;return !!e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(?:checkbox|radio|file|button|submit|range|color)$/.test(e.type))};
+ const kb206=()=>{
+  const v=window.visualViewport,root=document.documentElement;
+  if(Math.abs(v.scale-1)>.01)return;
+  const w=Math.round(v.width);
+  if(w!==wide206){wide206=w;tall206=0}
+  if(v.height>tall206)tall206=v.height;
+  const on=field206()&&tall206-v.height>120;
+  if(on)root.style.setProperty('--vv206',Math.round(v.height)+'px');else root.style.removeProperty('--vv206');
+  if(on!==root.classList.contains('kb206')){root.classList.toggle('kb206',on);try{fitCloud112()}catch{}}
+ };
+ window.visualViewport.addEventListener('resize',kb206);
+ window.addEventListener('resize',kb206);
+ document.addEventListener('focusin',()=>setTimeout(kb206,60));
+ document.addEventListener('focusout',()=>setTimeout(kb206,60));
+ kb206();
+}
 dialog.addEventListener('close',()=>{if(!dialog.open)setTimeout(say166,0)});
 document.addEventListener('click',ev=>{
  const b=ev.target.closest?.('button[data-act]');if(!b)return;
